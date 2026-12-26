@@ -1,0 +1,30 @@
+variant 1b
+built from application sha256 0044d289d858f9e877235867a8552d5e92475ca7aae42bcfab0313f4b00f42ef
+result sha256 56f2a33a5c220ed728d2b706a3e03616af2a98ed9b004d9b06816d8b4f487e61
+length 0x3b800 (0x08003000..0x0803E7FF)
+pages changed: 0x8005000, 0x8005800, 0x8024000, 0x8035000, 0x8035800
+
+M   0x0803564b  b'A.0.16' -> b'C.0.02'
+      version reported to the host (message 68) becomes 1.0.C.0.02, so software can tell a modified watch from a stock one
+A1  0x08005306  01 d3 -> 01 e0
+      was: blo #0x800530c
+      now: b #0x800530c
+      main loop: 'blo 0x0800530C' becomes an unconditional branch, so the call to the link-drop routine (0x0800483C) that fires 3 s after an unanswered message is never reached
+A5  0x080247c4  22 d1 -> 22 e0
+      was: bne #0x802480c
+      now: b #0x802480c
+      send routine: always take the 'no acknowledgement expected' path, so nothing is entered in the pending table (it fills after 20 unanswered messages and then silently blocks sending) and sending no longer re-arms the 3 s timer
+R1  0x08035b40  256 bytes of new code in erased flash
+      now: ldrb.w ip, [r0]; cmp.w ip, #0x60; beq #0x8035b4e; b.w #0x8024340; push {r3, r4, r5, r6, r7, lr}; mov r4, r0; mov r5, r1; bl #0x8024340; cmp r5, #6; blo #0x8035c3a; ldrb r0, [r4, #1]; cmp r0, #4; bne #0x8035c3a; adds r0, r4, #2; bl #0x8024204; movw r1, #0x270a; cmp r0, r1; bhi #0x8035c3a; adds r1, r0, #6; cmp r1, r5; bhi #0x8035c3a; movs r6, #1; cmp r0, #4; blo #0x8035c2a; ldrb r2, [r4, #8]; ldrb r3, [r4, #9]; cmp r2, #0; beq #0x8035c2a; cmp r3, #0; beq #0x8035c2a; ldrb r1, [r4, #6]; adds r1, r1, r2; cmp r1, #0x80; bhi #0x8035c2a; ldrb r1, [r4, #7]; adds r1, r1, r3; cmp r1, #0x80; bhi #0x8035c2a; mul r7, r2, r3; lsls r1, r7, #1; adds r1, r1, #4; cmp r1, r0; bne #0x8035c2a; movw r5, #0xf000; movt r5, #0x2000; ldrb.w r0, [r5, #0x250]; cmp r0, #0; bne #0x8035bea; bl #0x8007dbc; movs r0, #0; movs r1, #1; strb.w r0, [r5, #0xa0]; str.w r0, [r5, #0x20c]; str.w r0, [r5, #0x11c]; strb.w r1, [r5, #0x27c]; strb.w r0, [r5, #0x27e]; strb.w r1, [r5, #0x262]; strb.w r1, [r5, #0x250]; strb.w r0, [r5, #0xfa0]; movs r0, #0x64; strb.w r0, [r5, #0xfa8]; pop.w {r3, r4, r5, r6, r7, lr}; b.w #0x800507a; movs r0, #0; str r0, [sp]; ldrb r0, [r4, #6]; ldrb r1, [r4, #7]; ldrb r2, [r4, #8]; ldrb r3, [r4, #9]; movw r5, #0xfe28; movt r5, #0x2000; ldr r6, [r5]; ldr r6, [r6, #4]; blx r6; ldr r0, [r5]; ldr r0, [r0, #8]; blx r0; adds r4, #0xa; ldrb r0, [r4], #1; ldrb r1, [r4], #1; orr.w r0, r1, r0, lsl #8; ldr r1, [r5]; ldr r1, [r1, #0xc]; blx r1; subs r7, r7, #1; bne #0x8035c0c; ldr r0, [r5]; ldr r0, [r0, #0x10]; blx r0; movs r6, #0; strb.w r6, [sp]; mov r1, sp; movs r0, #0x61; movs r2, #1; movs r3, #1; bl #0x8024890; mvn r0, #0; pop {r3, r4, r5, r6, r7, pc}
+      new routine in erased flash (rawpixel.s): if the message id is 0x60 it handles DRAWRAW (x, y, w, h, RGB565 pixels -> panel, reply 0x61), otherwise it jumps to the stock parser 0x08024340 with every argument register, the stack and the return address untouched. Unreachable without R2
+R2  0x0800591c  1e f0 10 fd -> 30 f0 10 f9
+      was: bl #0x8024340
+      now: bl #0x8035b40
+      main state machine: the only call of the message parser, 'bl 0x08024340', becomes 'bl 0x08035B40'. Same instruction length, same registers in and out; for every id except 0x60 the stock parser runs as before and returns straight to 0x08005920
+P1  0x08035c40  22 bytes of new code in erased flash
+      now: bl #0x8033fe4; cbnz r0, #0x8035c52; movw r0, #0xf12c; movt r0, #0x2000; b.w #0x8005332; b.w #0x800533e
+      new routine in erased flash: on external power go on as if the pairing-mode timeout had not expired; on battery do what stock does. Unreachable without P2
+P2  0x0800532e  df f8 e0 03 -> 30 f0 87 bc
+      was: ldr.w r0, [pc, #0x3e0]
+      now: b.w #0x8035c40
+      pairing-mode timeout branch: its first instruction becomes a jump to P1, so the watch no longer switches itself off after 180 s in pairing mode while it is on USB power

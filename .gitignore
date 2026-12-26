@@ -1,0 +1,26 @@
+# Sony's firmware in any form: dumps, backups, patched images, extracted data. Never commit these.
+*.bin
+firmware/stock/
+firmware/backups/
+firmware/from-listing/
+firmware/sweep.pickle
+
+# Per-watch data (Bluetooth address, serial number) and strings pulled out of the firmware
+firmware/strings.txt
+
+# Disassembly listings of the firmware and bootloader; recreate them from your own dump with tools/fw.py
+firmware/analysis/**/*.txt
+
+# Webcam photos taken while testing (they show more than the watch)
+firmware/analysis/*.png
+firmware/analysis/*.jpg
+
+# Other people's projects and downloaded programs
+reference/
+tools/dfu-util/
+
+# Local
+__pycache__/
+*.pyc
+.claude/
+*.before-liveview

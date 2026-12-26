@@ -1,0 +1,16 @@
+variant 1a
+built from application sha256 0044d289d858f9e877235867a8552d5e92475ca7aae42bcfab0313f4b00f42ef
+result sha256 5c3ec7414866788c40b68944e02803d5b9bea5729f183695704336801855254d
+length 0x3b800 (0x08003000..0x0803E7FF)
+pages changed: 0x8005000, 0x8024000, 0x8035000
+
+M   0x0803564b  b'A.0.16' -> b'C.0.01'
+      version reported to the host (message 68) becomes 1.0.C.0.01, so software can tell a modified watch from a stock one
+A1  0x08005306  01 d3 -> 01 e0
+      was: blo #0x800530c
+      now: b #0x800530c
+      main loop: 'blo 0x0800530C' becomes an unconditional branch, so the call to the link-drop routine (0x0800483C) that fires 3 s after an unanswered message is never reached
+A5  0x080247c4  22 d1 -> 22 e0
+      was: bne #0x802480c
+      now: b #0x802480c
+      send routine: always take the 'no acknowledgement expected' path, so nothing is entered in the pending table (it fills after 20 unanswered messages and then silently blocks sending) and sending no longer re-arms the 3 s timer

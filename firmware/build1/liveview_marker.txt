@@ -1,0 +1,8 @@
+variant marker
+built from application sha256 0044d289d858f9e877235867a8552d5e92475ca7aae42bcfab0313f4b00f42ef
+result sha256 67cb9696ebd245a19a2eee445835cd6437633500ae6ed96104aa26d276db68c9
+length 0x3b800 (0x08003000..0x0803E7FF)
+pages changed: 0x8035000
+
+M   0x0803564b  b'A.0.16' -> b'C.0.00'
+      version reported to the host (message 68) becomes 1.0.C.0.00, so software can tell a modified watch from a stock one
