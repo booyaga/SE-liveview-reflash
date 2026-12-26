@@ -1,20 +1,29 @@
-# LiveView as a Claude Code status display
+# SE-liveview-reflash
 
-A Sony Ericsson LiveView (MN800, 2010) shows what [Claude Code](https://claude.com/claude-code) is doing:
-working, needs you, done. It runs a lightly patched copy of its own stock firmware and is driven from a Windows
-PC over Bluetooth.
+Tools to dump, patch and reflash the Sony Ericsson LiveView (MN800, 2010) over USB, and a first use for the
+result: the watch as a status display for [Claude Code](https://claude.com/claude-code).
+
+The LiveView was abandoned by Sony long ago and drops its Bluetooth link unless the phone app keeps talking to it.
+This repository makes it useful again from a PC:
+
+- **A guarded flasher for the watch's own USB bootloader** (`tools/dfuse_dump.py`, `tools/dfuse_flash.py`). The
+  bootloader is ST DfuSe with quirks that make generic tools risky here: it checks no addresses, reports no flash
+  errors, and its descriptor calls the per-watch pages writable. The flasher was written from the bootloader's
+  code, enforces the limits itself, and is tested against a model of that bootloader, including power loss at
+  every step (`tools/bootloader_model.py`, `tools/test_dfuse_flash.py`).
+- **A firmware patcher** (`tools/build1.py`). It builds a lightly modified stock firmware from **your own** watch's
+  dump: the link no longer drops, and a new raw-pixel message draws straight to the screen.
+- **What was learned from the firmware** (`firmware/NOTES.md`, `firmware/analysis/`): flash layout, how the
+  bootloader behaves, the protocol as the firmware implements it (including undocumented messages), hardware
+  pins, the PNG limits behind the "!" placeholder, and what was confirmed on a real watch.
+- **Emulator checks** (`tools/emu_check.py`, `tools/test_build1b.py`): the patched routines run in a CPU emulator
+  and are compared with stock before anything is flashed.
+- **A host link and the status display** (`tools/lv.py`, `liveview_daemon.py`, `claude-hooks.json`,
+  `install_hooks.py`): working, needs you, done, driven by Claude Code's hooks over Bluetooth from Windows.
 
 | working | needs you | done | on the watch |
 |---|---|---|---|
 | ![working](docs/screens/working.png) | ![needs you](docs/screens/needs-you.png) | ![done](docs/screens/done.png) | ![photo](docs/screens/on-the-watch-needs-you.png) |
-
-This repository holds:
-
-- a patcher that builds the modified firmware from **your own** watch's dump (`tools/build1.py`)
-- a guarded flasher for the watch's USB bootloader (`tools/dfuse_dump.py`, `tools/dfuse_flash.py`)
-- the status display: a small daemon and the Claude Code hooks that feed it (`liveview_daemon.py`,
-  `claude-hooks.json`, `install_hooks.py`)
-- the notes and findings from reading the firmware (`firmware/NOTES.md`, `firmware/analysis/`)
 
 **No Sony firmware is in this repository.** You dump your own watch and the patcher changes 289 bytes of it.
 
@@ -86,7 +95,7 @@ What the flasher does to stay safe:
 `python tools/test_dfuse_flash.py` runs the flasher against a model of the bootloader, including power loss at
 every step.
 
-## 2. Run the status display
+## 2. Use it: the Claude Code status display
 
 1. Pair the watch in Windows Bluetooth settings and note its outgoing COM port (the daemon assumes `COM4`).
 2. Start the daemon:
