@@ -24,7 +24,8 @@ This repository holds:
   refuses any dump whose checksum is not that exact version.
 - Flashing can leave a watch unusable. The flasher is built to make that unlikely (see below) and the bootloader
   itself is never written, but you do this at your own risk. Keep your dump: it is your way back to stock.
-- No licence has been chosen yet.
+- The code and notes in this repository are under the MIT licence (see `LICENSE`). That does not cover Sony's
+  firmware, which is not included.
 
 ## What the patched firmware ("build 1b") changes
 
